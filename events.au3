@@ -798,24 +798,26 @@ Func WM_NOTIFY($hWnd, $iMsg, $wParam, $lParam)
 							$lv_doneEditing = 1
 							$lv_editing = 0
 							$tInfo = DllStructCreate($tagNMLVDISPINFO, $lParam)
-							If _WinAPI_GetAsyncKeyState($VK_RETURN) == 1 Then    ;enter key was pressed
-								Local $tBuffer = DllStructCreate("char Text[" & DllStructGetData($tInfo, "TextMax") & "]", DllStructGetData($tInfo, "Text"))
-								If StringLen(DllStructGetData($tBuffer, "Text")) Then
-									Return True
+							Local $pText = DllStructGetData($tInfo, "Text")
+
+							If $pText <> 0 Then
+								Local $tBuffer
+								If $iCode = $LVN_ENDLABELEDITW Then
+									$tBuffer = DllStructCreate("wchar Text[" & DllStructGetData($tInfo, "TextMax") & "]", $pText)
 								Else
-									If $lv_newItem = 1 Then
-										_GUICtrlListView_DeleteItem(ControlGetHandle($hgui, "", $list_profiles), $lv_editIndex)
-										$lv_newItem = 0
-									EndIf
-									$lv_aboutEditing = 1
+									$tBuffer = DllStructCreate("char Text[" & DllStructGetData($tInfo, "TextMax") & "]", $pText)
 								EndIf
-							Else
-								If $lv_newItem = 1 Then
-									_GUICtrlListView_DeleteItem(ControlGetHandle($hgui, "", $list_profiles), $lv_editIndex)
-									$lv_newItem = 0
+
+								If StringLen(DllStructGetData($tBuffer, "Text")) > 0 Then
+									Return True
 								EndIf
-								$lv_aboutEditing = 1
 							EndIf
+
+							If $lv_newItem = 1 Then
+								_GUICtrlListView_DeleteItem(ControlGetHandle($hgui, "", $list_profiles), $lv_editIndex)
+								$lv_newItem = 0
+							EndIf
+							$lv_aboutEditing = 1
 					EndSwitch
 				Case $ip_Ip
 					Switch $iCode
